@@ -821,6 +821,18 @@ body.light-theme .navbar.scrolled {
     box-shadow: 0 4px 12px var(--shadow-primary);
 }
 
+.cert-folder-card {
+    border: 1px dashed var(--primary-color) !important;
+    background: var(--shadow-primary-light) !important;
+    transition: all var(--transition-normal);
+}
+
+.cert-folder-card:hover {
+    border-color: var(--secondary-color) !important;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px var(--shadow-primary);
+}
+
 /* =========================================
    Contact Section
    ========================================= */
