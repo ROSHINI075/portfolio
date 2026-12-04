@@ -1,18 +1,21 @@
-# Certificates Directory
+# Certificates Folder
 
-Store all your certificate files (PDFs, JPGs, or PNGs) here.
+This folder is automatically connected to your portfolio website!
 
-### Suggested File Naming:
-- `cisco-python-certificate.pdf`
-- `nptel-cloud-computing.pdf`
-- `ieee-icriset-2025.pdf`
+### Add Certificates Anytime (Zero Code Editing Required)
+Any `.pdf`, `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, or `.svg` file placed inside this `certificates/` folder is **automatically discovered and displayed** inside the **Certificates Folder** section on your portfolio!
 
-### How to link a certificate in `index.html`:
-Inside any `.cert-card` in `index.html`, add:
-```html
-<a href="certificates/your-certificate-name.pdf" target="_blank" rel="noopener noreferrer" class="cert-link">
-    <i class="fas fa-file-pdf"></i> View Certificate
-</a>
-```
-When your site is hosted on GitHub Pages, the certificate will be publicly viewable directly at:
-`https://roshini075.github.io/portfolio/certificates/your-certificate-name.pdf`
+#### Option 1: Upload directly on GitHub (Easiest)
+1. Click the **+ Add** button inside the **Certificates Folder** on your portfolio (or open https://github.com/ROSHINI075/portfolio/upload/main/certificates).
+2. Drag & drop your certificate file (for example: `cisco-python-certificate.pdf`).
+3. Click **Commit changes**.
+4. Wait ~10 seconds and click the **Refresh** button in your portfolio's Certificates Folder — your new certificate appears automatically with a preview viewer!
+
+#### Option 2: Add locally on your computer
+1. Copy your certificate file into `c:\Users\roshi\OneDrive\Desktop\Docs\portfolio\certificates\`.
+2. Push to GitHub (`git add certificates/ ; git commit -m "Add certificate" ; git push origin main`).
+
+### Tip for Clean Titles
+Filenames are automatically formatted into clean titles on your website:
+- `nptel-cloud-computing.pdf` &rarr; **Nptel Cloud Computing**
+- `cisco_python_programming.png` &rarr; **Cisco Python Programming**

@@ -821,16 +821,303 @@ body.light-theme .navbar.scrolled {
     box-shadow: 0 4px 12px var(--shadow-primary);
 }
 
-.cert-folder-card {
-    border: 1px dashed var(--primary-color) !important;
-    background: var(--shadow-primary-light) !important;
-    transition: all var(--transition-normal);
+/* =========================================
+   Dynamic Certificates Folder
+   ========================================= */
+.cert-folder {
+    padding: 1.5rem;
 }
 
-.cert-folder-card:hover {
-    border-color: var(--secondary-color) !important;
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px var(--shadow-primary);
+.cert-folder:hover {
+    transform: none;
+}
+
+.cert-folder-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.cert-folder-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+}
+
+.cert-folder-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--shadow-primary-light);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.cert-folder-title-wrap h4 {
+    margin-bottom: 0.15rem;
+}
+
+.cert-folder-count {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+.cert-folder-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.folder-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 6px 12px;
+    border-radius: 18px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.folder-action-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: var(--shadow-primary-light);
+}
+
+.folder-add-btn {
+    background: var(--shadow-primary-light);
+    color: var(--primary-color);
+    border-color: rgba(14, 165, 233, 0.3);
+}
+
+.folder-add-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+    border-color: var(--primary-color);
+}
+
+.cert-folder-body {
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--glass-border);
+    transition: all var(--transition-fast);
+}
+
+.cert-folder.collapsed .cert-folder-body {
+    display: none;
+}
+
+.cert-files-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.cert-file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    transition: all var(--transition-fast);
+}
+
+body.light-theme .cert-file-item {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.cert-file-item:hover {
+    border-color: var(--primary-color);
+    background: var(--glass-hover);
+    transform: translateX(3px);
+}
+
+.cert-file-info {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.cert-file-type-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--shadow-primary-light);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.cert-file-meta {
+    min-width: 0;
+}
+
+.cert-file-name {
+    font-family: var(--font-heading);
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cert-file-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.cert-file-ext {
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.cert-file-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.cert-folder-empty,
+.cert-folder-loading {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.cert-folder-empty i {
+    font-size: 2rem;
+    color: var(--primary-color);
+    opacity: 0.7;
+    margin-bottom: 0.6rem;
+    display: block;
+}
+
+.cert-folder-empty p {
+    margin-bottom: 0.5rem;
+}
+
+.cert-folder-empty code {
+    background: var(--shadow-primary-light);
+    color: var(--primary-color);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+}
+
+/* Certificate Preview Modal */
+.cert-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.cert-modal.open {
+    display: flex;
+}
+
+.cert-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+}
+
+.cert-modal-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-color);
+}
+
+.cert-modal-content:hover {
+    transform: none;
+    background: var(--bg-color);
+}
+
+.cert-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.cert-modal-header h3 {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cert-modal-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.cert-modal-viewer {
+    margin-top: 1rem;
+    flex: 1;
+    min-height: 420px;
+    max-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    border-radius: 10px;
+    background: var(--bg-darker);
+}
+
+.cert-modal-viewer img {
+    max-width: 100%;
+    max-height: 68vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.cert-modal-viewer iframe {
+    width: 100%;
+    height: 68vh;
+    border: none;
+    border-radius: 8px;
 }
 
 /* =========================================

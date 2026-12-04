@@ -149,4 +149,244 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('portfolio-theme', 'dark');
         }
     });
+
+    // --- 6. Dynamic Certificates Folder ---
+    const CERT_GITHUB_API = 'https://api.github.com/repos/ROSHINI075/portfolio/contents/certificates';
+    const CERT_LOCAL_MANIFEST = 'certificates/manifest.json';
+    const SUPPORTED_CERT_EXTS = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
+
+    const certFolderEl = document.getElementById('cert-folder');
+    const certCountEl = document.getElementById('cert-folder-count');
+    const certListEl = document.getElementById('cert-files-list');
+    const toggleFolderBtn = document.getElementById('toggle-folder-btn');
+    const refreshCertsBtn = document.getElementById('refresh-certs-btn');
+    const folderIconEl = document.getElementById('folder-icon');
+
+    const certModalEl = document.getElementById('cert-modal');
+    const certModalBackdrop = document.getElementById('cert-modal-backdrop');
+    const certModalClose = document.getElementById('cert-modal-close');
+    const certModalTitle = document.getElementById('cert-modal-title');
+    const certModalViewer = document.getElementById('cert-modal-viewer');
+    const certModalOpen = document.getElementById('cert-modal-open');
+    const certModalDownload = document.getElementById('cert-modal-download');
+
+    function formatCertTitle(filename) {
+        const base = filename.replace(/\.[^/.]+$/, '');
+        return base
+            .replace(/[-_]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    function formatFileSize(bytes) {
+        if (!bytes || typeof bytes !== 'number') return '';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function getFileExt(filename) {
+        const parts = filename.split('.');
+        return parts.length > 1 ? parts.pop().toLowerCase() : '';
+    }
+
+    function getFileIconClass(ext) {
+        if (ext === 'pdf') return 'fas fa-file-pdf';
+        if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) return 'fas fa-file-image';
+        return 'fas fa-file-alt';
+    }
+
+    function openCertModal(title, url, ext) {
+        if (!certModalEl) return;
+        certModalTitle.textContent = title;
+        certModalOpen.href = url;
+        certModalDownload.href = url;
+        certModalViewer.innerHTML = '';
+
+        if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = title;
+            certModalViewer.appendChild(img);
+        } else if (ext === 'pdf') {
+            const iframe = document.createElement('iframe');
+            iframe.src = url;
+            iframe.title = title;
+            certModalViewer.appendChild(iframe);
+        } else {
+            const fallback = document.createElement('div');
+            fallback.className = 'cert-folder-empty';
+            fallback.innerHTML = `<i class="fas fa-file-alt"></i><p>Preview unavailable for this file type. Use Open or Download above.</p>`;
+            certModalViewer.appendChild(fallback);
+        }
+
+        certModalEl.classList.add('open');
+        certModalEl.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCertModal() {
+        if (!certModalEl) return;
+        certModalEl.classList.remove('open');
+        certModalEl.setAttribute('aria-hidden', 'true');
+        certModalViewer.innerHTML = '';
+    }
+
+    if (certModalClose) certModalClose.addEventListener('click', closeCertModal);
+    if (certModalBackdrop) certModalBackdrop.addEventListener('click', closeCertModal);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && certModalEl && certModalEl.classList.contains('open')) {
+            closeCertModal();
+        }
+    });
+
+    if (toggleFolderBtn && certFolderEl) {
+        toggleFolderBtn.addEventListener('click', () => {
+            const isCollapsed = certFolderEl.classList.toggle('collapsed');
+            toggleFolderBtn.setAttribute('aria-expanded', String(!isCollapsed));
+            const chevron = toggleFolderBtn.querySelector('i');
+            if (chevron) {
+                chevron.className = isCollapsed ? 'fas fa-chevron-down' : 'fas fa-chevron-up';
+            }
+            if (folderIconEl) {
+                folderIconEl.className = isCollapsed ? 'fas fa-folder' : 'fas fa-folder-open';
+            }
+        });
+    }
+
+    function renderCertificateFiles(files) {
+        if (!certListEl || !certCountEl) return;
+
+        const validFiles = (files || []).filter(item => {
+            if (!item || (item.type && item.type !== 'file')) return false;
+            const ext = getFileExt(item.name || '');
+            return SUPPORTED_CERT_EXTS.includes(ext);
+        });
+
+        certCountEl.textContent = validFiles.length === 1
+            ? '1 certificate'
+            : `${validFiles.length} certificates`;
+
+        certListEl.innerHTML = '';
+
+        if (validFiles.length === 0) {
+            certListEl.innerHTML = `
+                <div class="cert-folder-empty">
+                    <i class="fas fa-folder-plus"></i>
+                    <p>No certificates added to this folder yet.</p>
+                    <p>Click <strong>+ Add</strong> above to upload PDFs or images to <code>certificates/</code> anytime &mdash; they will show up here automatically.</p>
+                </div>
+            `;
+            return;
+        }
+
+        validFiles.forEach(file => {
+            const ext = getFileExt(file.name);
+            const title = formatCertTitle(file.name);
+            const sizeText = formatFileSize(file.size);
+            const isFileProtocol = window.location.protocol === 'file:';
+            const fileUrl = (isFileProtocol && file.download_url)
+                ? file.download_url
+                : `certificates/${encodeURIComponent(file.name)}`;
+
+            const row = document.createElement('div');
+            row.className = 'cert-file-item';
+
+            const info = document.createElement('div');
+            info.className = 'cert-file-info';
+
+            const iconWrap = document.createElement('div');
+            iconWrap.className = 'cert-file-type-icon';
+            const fileIcon = document.createElement('i');
+            fileIcon.className = getFileIconClass(ext);
+            iconWrap.appendChild(fileIcon);
+
+            const meta = document.createElement('div');
+            meta.className = 'cert-file-meta';
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'cert-file-name';
+            nameEl.title = file.name;
+            nameEl.textContent = title;
+
+            const subEl = document.createElement('div');
+            subEl.className = 'cert-file-sub';
+            const extSpan = document.createElement('span');
+            extSpan.className = 'cert-file-ext';
+            extSpan.textContent = ext;
+            subEl.appendChild(extSpan);
+            if (sizeText) {
+                const sizeSpan = document.createElement('span');
+                sizeSpan.textContent = `• ${sizeText}`;
+                subEl.appendChild(sizeSpan);
+            }
+
+            meta.appendChild(nameEl);
+            meta.appendChild(subEl);
+            info.appendChild(iconWrap);
+            info.appendChild(meta);
+
+            const actions = document.createElement('div');
+            actions.className = 'cert-file-actions';
+
+            const previewBtn = document.createElement('button');
+            previewBtn.type = 'button';
+            previewBtn.className = 'folder-action-btn';
+            previewBtn.innerHTML = '<i class="fas fa-eye"></i> View';
+            previewBtn.addEventListener('click', () => openCertModal(title, fileUrl, ext));
+
+            const openLink = document.createElement('a');
+            openLink.href = fileUrl;
+            openLink.target = '_blank';
+            openLink.rel = 'noopener noreferrer';
+            openLink.className = 'folder-action-btn';
+            openLink.title = 'Open in new tab';
+            openLink.innerHTML = '<i class="fas fa-external-link-alt"></i>';
+
+            actions.appendChild(previewBtn);
+            actions.appendChild(openLink);
+            row.appendChild(info);
+            row.appendChild(actions);
+            certListEl.appendChild(row);
+        });
+    }
+
+    async function loadCertificateFolder(forceRefresh = false) {
+        if (!certListEl || !certCountEl) return;
+
+        if (refreshCertsBtn) {
+            refreshCertsBtn.querySelector('i')?.classList.add('fa-spin');
+        }
+
+        try {
+            const url = forceRefresh ? `${CERT_GITHUB_API}?t=${Date.now()}` : CERT_GITHUB_API;
+            const response = await fetch(url, {
+                headers: { 'Accept': 'application/vnd.github.v3+json' }
+            });
+            if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+            const data = await response.json();
+            renderCertificateFiles(Array.isArray(data) ? data : []);
+        } catch (err) {
+            try {
+                const localResp = await fetch(CERT_LOCAL_MANIFEST);
+                if (!localResp.ok) throw new Error('No local manifest');
+                const localFiles = await localResp.json();
+                renderCertificateFiles(Array.isArray(localFiles) ? localFiles : []);
+            } catch (fallbackErr) {
+                certCountEl.textContent = 'Ready for uploads';
+                renderCertificateFiles([]);
+            }
+        } finally {
+            if (refreshCertsBtn) {
+                refreshCertsBtn.querySelector('i')?.classList.remove('fa-spin');
+            }
+        }
+    }
+
+    if (certFolderEl) {
+        loadCertificateFolder(false);
+        if (refreshCertsBtn) {
+            refreshCertsBtn.addEventListener('click', () => loadCertificateFolder(true));
+        }
+    }
 });

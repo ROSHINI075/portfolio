@@ -323,43 +323,56 @@
                 <div class="cert-column">
                     <h3 class="column-title reveal-up"><i class="fas fa-certificate"></i> Certifications & Achievements</h3>
                     
-                    <!-- Central Certificates Folder Card -->
-                    <div class="cert-card glass-panel reveal-up cert-folder-card" style="--delay: 0.1s;">
-                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.8rem;">
-                            <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--shadow-primary-light); color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0;">
-                                <i class="fas fa-folder-open"></i>
-                            </div>
-                            <div>
-                                <h4 style="margin: 0; font-size: 1.15rem;">Certificates Vault / Folder</h4>
-                                <span style="font-size: 0.85rem; color: var(--text-secondary);">Direct access to all verified credentials</span>
-                            </div>
-                        </div>
-                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
-                            Access, browse, and download all full-resolution certificate documents and course completion records anytime.
-                        </p>
-                        <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
-                            <a href="https://github.com/ROSHINI075/portfolio/tree/main/certificates" target="_blank" rel="noopener noreferrer" class="cert-link" style="background: var(--primary-color); color: #fff;">
-                                <i class="fab fa-github"></i> Open Certificates Folder
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="cert-card glass-panel reveal-up" style="--delay: 0.2s">
+                    <div class="cert-card glass-panel reveal-up" style="--delay: 0.1s">
                         <h4>Cisco Networking Academy</h4>
                         <p>Python Programming and Professional Soft Skills</p>
                         <span class="cert-date">Oct 2023 – Mar 2024</span>
                     </div>
 
-                    <div class="cert-card glass-panel reveal-up" style="--delay: 0.3s">
+                    <div class="cert-card glass-panel reveal-up" style="--delay: 0.2s">
                         <h4>NPTEL (SWAYAM), Government of India</h4>
                         <p>Cloud Computing</p>
                         <span class="cert-date">Jul 2025 – Oct 2025</span>
                     </div>
 
-                    <div class="cert-card glass-panel reveal-up" style="--delay: 0.4s">
+                    <div class="cert-card glass-panel reveal-up" style="--delay: 0.3s">
                         <h4>IEEE Conference (ICRISET 2025)</h4>
                         <p>Co-authored and presented "A Deep Learning Architecture for Biomedical Signal and Multi-Omics Data Integration in Clinical Workflows"</p>
                         <a href="https://ieeexplore.ieee.org/document/11251705" target="_blank" rel="noopener noreferrer" class="cert-link">View Publication <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+
+                    <!-- Dynamic Certificate Folder -->
+                    <div class="cert-folder glass-panel reveal-up" id="cert-folder" style="--delay: 0.4s">
+                        <div class="cert-folder-header">
+                            <div class="cert-folder-title-wrap">
+                                <div class="cert-folder-icon">
+                                    <i class="fas fa-folder-open" id="folder-icon"></i>
+                                </div>
+                                <div>
+                                    <h4>Certificates Folder</h4>
+                                    <span class="cert-folder-count" id="cert-folder-count">Scanning folder...</span>
+                                </div>
+                            </div>
+                            <div class="cert-folder-actions">
+                                <button type="button" class="folder-action-btn" id="refresh-certs-btn" title="Refresh folder contents" aria-label="Refresh certificates folder">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                                <a href="https://github.com/ROSHINI075/portfolio/upload/main/certificates" target="_blank" rel="noopener noreferrer" class="folder-action-btn folder-add-btn" title="Upload new certificate to GitHub folder">
+                                    <i class="fas fa-plus"></i> Add
+                                </a>
+                                <button type="button" class="folder-action-btn" id="toggle-folder-btn" aria-expanded="true" aria-label="Toggle certificates folder">
+                                    <i class="fas fa-chevron-up"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="cert-folder-body" id="cert-folder-body">
+                            <div class="cert-files-list" id="cert-files-list">
+                                <div class="cert-folder-loading">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading certificates from folder...
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -429,6 +442,28 @@
             </div>
         </div>
     </footer>
+
+    <!-- Certificate Preview Modal -->
+    <div class="cert-modal" id="cert-modal" aria-hidden="true">
+        <div class="cert-modal-backdrop" id="cert-modal-backdrop"></div>
+        <div class="cert-modal-content glass-panel" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+            <div class="cert-modal-header">
+                <h3 id="cert-modal-title">Certificate Preview</h3>
+                <div class="cert-modal-controls">
+                    <a href="#" id="cert-modal-open" target="_blank" rel="noopener noreferrer" class="folder-action-btn" title="Open in new tab">
+                        <i class="fas fa-external-link-alt"></i> Open
+                    </a>
+                    <a href="#" id="cert-modal-download" download class="folder-action-btn" title="Download certificate">
+                        <i class="fas fa-download"></i>
+                    </a>
+                    <button type="button" class="folder-action-btn cert-modal-close" id="cert-modal-close" aria-label="Close preview">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="cert-modal-viewer" id="cert-modal-viewer"></div>
+        </div>
+    </div>
 
     <!-- Scripts -->
     <script src="js/script.js"></script>
